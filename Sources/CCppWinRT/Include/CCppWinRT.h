@@ -24,6 +24,11 @@ IInspectable * single_threaded_observable_vector_inspectable(int count, const wc
 
 int32_t inspectable_get_string(IInspectable *value, HSTRING *result);
 
+// 解箱 Int32 元素（装箱整数的运行时类是 IReference`1<Int32>）。
+// 返回 HRESULT（>= 0 成功），成功时 *result 为解箱的值。
+
+int32_t inspectable_get_int32(IInspectable *value, int32_t *result);
+
 #ifdef __cplusplus
 }
 #endif

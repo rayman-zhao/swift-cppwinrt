@@ -58,6 +58,21 @@ namespace
         catch (winrt::hresult_error const& e) { return static_cast<int32_t>(e.code().value); }
         catch (...) { return E_FAIL_; }
     }
+
+    // 标量同理：unbox_value<T> 对类型不符的装箱抛 hresult_no_interface。
+    template <typename T>
+    int32_t unbox_scalar(
+        winrt::Windows::Foundation::IInspectable const& value, T *result) noexcept
+    {
+        constexpr int32_t E_FAIL_ = static_cast<int32_t>(0x80004005);
+        try
+        {
+            *result = winrt::unbox_value<T>(value);
+            return 0;
+        }
+        catch (winrt::hresult_error const& e) { return static_cast<int32_t>(e.code().value); }
+        catch (...) { return E_FAIL_; }
+    }
 }
 
 int32_t inspectable_get_string(::IInspectable *value, HSTRING *result)
@@ -67,4 +82,13 @@ int32_t inspectable_get_string(::IInspectable *value, HSTRING *result)
     winrt::com_ptr<::IInspectable> ptr;
     ptr.copy_from(value);
     return unbox_to_hstring(ptr.as<winrt::Windows::Foundation::IInspectable>(), result);
+}
+
+int32_t inspectable_get_int32(::IInspectable *value, int32_t *result)
+{
+    constexpr int32_t E_INVALIDARG_ = static_cast<int32_t>(0x80070057);
+    if (!value || !result) return E_INVALIDARG_;
+    winrt::com_ptr<::IInspectable> ptr;
+    ptr.copy_from(value);
+    return unbox_scalar<int32_t>(ptr.as<winrt::Windows::Foundation::IInspectable>(), result);
 }

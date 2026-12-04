@@ -66,6 +66,13 @@ extension WindowsFoundation.IInspectable {
         else { return nil }
         return String(hString: HString(consuming: hstring))
     }
+
+    /// 装箱 Int32 的值，经 `unbox_value<int32_t>` 原生解箱；非 Int32 装箱返回 nil。
+    public var boxedInt32: Int32? {
+        var value: Int32 = 0
+        guard inspectable_get_int32(rawInspectable(self), &value) >= 0 else { return nil }
+        return value
+    }
 }
 
 private func rawInspectable(
