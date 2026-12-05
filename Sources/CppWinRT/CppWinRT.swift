@@ -39,6 +39,19 @@ extension WinUI.IVectorAny {
         guard let value = try? GetAt(UInt32(index)) else { return nil }
         return (value as? String) ?? (value as? WindowsFoundation.IInspectable)?.boxedString
     }
+
+    /// index 处的元素，保留它在向量里的 COM 身份；越界返回 nil。
+    /// XAML 按身份比对条目（`ContainerFromItem`、`ScrollIntoView`、ListView 的 `PrepareConnectedAnimation` /
+    /// `TryStartConnectedAnimationAsync`），而 Swift 对象每次传进 WinRT 都是一个新身份：`GetAt` 取回的 Swift 对象
+    /// 再交还给 XAML，XAML 找不到它。要把条目交还给 XAML 时用这里取出的对象。
+    public func item(at index: Int) -> WindowsFoundation.IInspectable? {
+        let vector = UnsafeMutableRawPointer(pUnk.borrow).assumingMemoryBound(to: CCppWinRT.IInspectable.self)
+        let comPtr = ComPtrs.initialize { abi in
+            _ = vector_get_at(vector, Int32(index), &abi)
+        }
+        guard let comPtr else { return nil }
+        return WindowsFoundation.IInspectable(comPtr)
+    }
 }
 
 extension WindowsFoundation.IVectorView where T == Any? {

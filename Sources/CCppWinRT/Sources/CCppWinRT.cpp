@@ -92,3 +92,21 @@ int32_t inspectable_get_int32(::IInspectable *value, int32_t *result)
     ptr.copy_from(value);
     return unbox_scalar<int32_t>(ptr.as<winrt::Windows::Foundation::IInspectable>(), result);
 }
+
+int32_t vector_get_at(::IInspectable *vector, int32_t index, ::IInspectable **result)
+{
+    constexpr int32_t E_INVALIDARG_ = static_cast<int32_t>(0x80070057);
+    constexpr int32_t E_FAIL_ = static_cast<int32_t>(0x80004005);
+    if (!vector || !result || index < 0) return E_INVALIDARG_;
+    *result = nullptr;
+    try
+    {
+        winrt::com_ptr<::IInspectable> ptr;
+        ptr.copy_from(vector);
+        *result = static_cast<::IInspectable *>(winrt::detach_abi(
+            ptr.as<IVector<winrt::Windows::Foundation::IInspectable>>().GetAt(static_cast<uint32_t>(index))));
+        return 0;
+    }
+    catch (winrt::hresult_error const& e) { return static_cast<int32_t>(e.code().value); }
+    catch (...) { return E_FAIL_; }
+}

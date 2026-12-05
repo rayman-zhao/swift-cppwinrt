@@ -69,4 +69,18 @@ final class MutableCounter: @unchecked Sendable {
         #expect(try vector.get_Size() == 4)
         #expect(changeCount.value == 8)
     }
+
+    /// 条目身份：`GetAt` 取回的是 Swift 对象，再传进 WinRT 就是一个新身份；`item(at:)` 给出向量里那个 COM 对象。
+    @Test func itemKeepsTheVectorsIdentity() throws {
+        let hr = RoInitialize(RO_INIT_MULTITHREADED)
+        #expect(hr >= 0 || hr == Int32(bitPattern: 0x8001_0106))
+
+        final class Model {}
+        let vector = try #require(single_threaded_observable_vector([]))
+        try vector.Append(Model())
+        let item = try #require(vector.item(at: 0))
+        // 投影包装没有身份表，比较原始指针。
+        #expect(vector.item(at: 0)?.pUnk.borrow == item.pUnk.borrow)
+        #expect(vector.item(at: 1) == nil)
+    }
 }
