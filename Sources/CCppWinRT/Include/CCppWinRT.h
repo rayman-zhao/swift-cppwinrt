@@ -29,6 +29,11 @@ int32_t inspectable_get_string(IInspectable *value, HSTRING *result);
 
 int32_t inspectable_get_int32(IInspectable *value, int32_t *result);
 
+// 解箱整数元素：先按 Int32、再按 Int64 解（IReference`1<Int32> / IReference`1<Int64>）。
+// 返回 HRESULT（>= 0 成功），成功时 *result 为解箱的值。
+
+int32_t inspectable_get_int(IInspectable *value, int64_t *result);
+
 // 向量 index 处的元素，保留它在向量里的 COM 身份。返回 HRESULT（>= 0 成功），
 // 成功时 *result 归调用方所有（Release 释放）。
 

@@ -83,4 +83,35 @@ final class MutableCounter: @unchecked Sendable {
         #expect(vector.item(at: 0)?.pUnk.borrow == item.pUnk.borrow)
         #expect(vector.item(at: 1) == nil)
     }
+
+    /// 整数解箱：Swift 的 `Int32` 与 `Int` 各装一种盒，`boxedInt` 两种都认，`boxedInt32` 只认前者。
+    @Test func boxedIntUnboxesBothWidths() throws {
+        let hr = RoInitialize(RO_INIT_MULTITHREADED)
+        #expect(hr >= 0 || hr == Int32(bitPattern: 0x8001_0106))
+
+        let vector = try #require(single_threaded_observable_vector([]))
+        try vector.Append(Int32(3))
+        try vector.Append(5)
+        let narrow = try #require(vector.item(at: 0))
+        let wide = try #require(vector.item(at: 1))
+        #expect(narrow.boxedInt == 3)
+        #expect(narrow.boxedInt32 == 3)
+        #expect(wide.boxedInt == 5)
+        #expect(wide.boxedInt32 == nil)
+
+        try vector.Append("x")
+        #expect(vector.item(at: 2)?.boxedInt == nil)
+    }
+
+    /// 不可观察向量与可观察向量共用同一套装填：入参开头的占位空串不能吃掉首元素。
+    @Test func plainVectorKeepsEveryItem() throws {
+        let hr = RoInitialize(RO_INIT_MULTITHREADED)
+        #expect(hr >= 0 || hr == Int32(bitPattern: 0x8001_0106))
+
+        let source = try #require(single_threaded_vector_inspectable(["a", "b"]))
+        let vector: WinUI.IVectorAny = try source.QueryInterface()
+        #expect(try vector.get_Size() == 2)
+        #expect(vector.string(at: 0) == "a")
+        #expect(vector.string(at: 1) == "b")
+    }
 }

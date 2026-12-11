@@ -34,10 +34,15 @@ public func single_threaded_observable_vector(_ items: [String]) -> WinUI.IVecto
 extension WinUI.IVectorAny {
 
     /// index 处的字符串元素；越界或非字符串元素返回 nil
-    ///（越界经 GetAt 抛 E_BOUNDS 自然失败）。解箱经 `boxedString`。
+    /// (越界经 GetAt 抛 E_BOUNDS 自然失败)。解箱经 `boxedString`。
     public func string(at index: Int) -> String? {
         guard let value = try? GetAt(UInt32(index)) else { return nil }
         return (value as? String) ?? (value as? WindowsFoundation.IInspectable)?.boxedString
+    }
+
+    public func int(at index: Int) -> Int? {
+        guard let value = try? GetAt(UInt32(index)) else { return nil }
+        return (value as? Int) ?? (value as? WindowsFoundation.IInspectable)?.boxedInt
     }
 
     /// index 处的元素，保留它在向量里的 COM 身份；越界返回 nil。
@@ -64,6 +69,12 @@ extension WindowsFoundation.IVectorView where T == Any? {
         guard let value = getAt(UInt32(index)) else { return nil }
         return (value as? String) ?? (value as? WindowsFoundation.IInspectable)?.boxedString
     }
+
+    public func int(at index: Int) -> Int? {
+        guard index >= 0, index < count else { return nil }
+        guard let value = getAt(UInt32(index)) else { return nil }
+        return (value as? Int) ?? (value as? WindowsFoundation.IInspectable)?.boxedInt
+    }
 }
 
 extension WindowsFoundation.IInspectable {
@@ -85,6 +96,14 @@ extension WindowsFoundation.IInspectable {
         var value: Int32 = 0
         guard inspectable_get_int32(rawInspectable(self), &value) >= 0 else { return nil }
         return value
+    }
+
+    /// 装箱整数的值：Int32 与 Int64 装箱都认（Swift 的 `Int32` 与 `Int` 各装一种，
+    /// `boxedInt32` 解不了后者），经 `unbox_value` 原生解箱；其他类型返回 nil。
+    public var boxedInt: Int? {
+        var value: Int64 = 0
+        guard inspectable_get_int(rawInspectable(self), &value) >= 0 else { return nil }
+        return Int(value)
     }
 }
 
