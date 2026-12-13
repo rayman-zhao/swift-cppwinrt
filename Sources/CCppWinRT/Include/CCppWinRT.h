@@ -39,6 +39,12 @@ int32_t inspectable_get_int(IInspectable *value, int64_t *result);
 
 int32_t inspectable_get_color(IInspectable *value, uint8_t *a, uint8_t *r, uint8_t *g, uint8_t *b);
 
+// 给实现了 IInitializeWithWindow 的对象指定属主窗口（桌面应用没有 CoreWindow，
+// MessageDialog 这类对象弹出前必须先设置）。hwnd 是窗口句柄的整数值。
+// 返回 HRESULT（>= 0 成功）。
+
+int32_t inspectable_initialize_with_window(IInspectable *value, int64_t hwnd);
+
 // 向量 index 处的元素，保留它在向量里的 COM 身份。返回 HRESULT（>= 0 成功），
 // 成功时 *result 归调用方所有（Release 释放）。
 

@@ -2,6 +2,7 @@
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.UI.h>
+#include <ShObjIdl_core.h>
 #include <winstring.h>
 
 using namespace winrt::Windows::Foundation;
@@ -111,6 +112,19 @@ int32_t inspectable_get_color(::IInspectable *value, uint8_t *a, uint8_t *r, uin
         *g = color.G;
         *b = color.B;
     }
+    return result;
+}
+
+int32_t inspectable_initialize_with_window(::IInspectable *value, int64_t hwnd)
+{
+    if (!value) return E_INVALIDARG_;
+    winrt::com_ptr<::IInspectable> ptr;
+    ptr.copy_from(value);
+    ::IInitializeWithWindow *window = nullptr;
+    int32_t const queried = ptr->QueryInterface(__uuidof(::IInitializeWithWindow), reinterpret_cast<void **>(&window));
+    if (queried < 0) return queried;
+    int32_t const result = window->Initialize(reinterpret_cast<HWND>(hwnd));
+    window->Release();
     return result;
 }
 

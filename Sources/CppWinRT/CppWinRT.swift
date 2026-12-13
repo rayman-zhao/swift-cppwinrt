@@ -113,6 +113,12 @@ extension WindowsFoundation.IInspectable {
         guard inspectable_get_color(rawInspectable(self), &a, &r, &g, &b) >= 0 else { return nil }
         return UWP.Color(a: a, r: r, g: g, b: b)
     }
+
+    /// 给对象指定属主窗口（`IInitializeWithWindow`）：桌面应用没有 CoreWindow，`MessageDialog` 这类对象弹出前必须先设置；
+    /// `hwnd` 是窗口句柄的整数值（桌面应用的 `AppWindowId.value` 就是顶层 HWND），投影类经 `thisPtr` 调用。
+    public func initializeWithWindow(_ hwnd: UInt64) throws {
+        try CHECKED(inspectable_initialize_with_window(rawInspectable(self), Int64(bitPattern: hwnd)))
+    }
 }
 
 private func rawInspectable(
