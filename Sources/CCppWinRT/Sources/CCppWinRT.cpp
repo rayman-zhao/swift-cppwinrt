@@ -1,6 +1,7 @@
 #include "../Include/CCppWinRT.h"
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.UI.h>
 #include <winstring.h>
 
 using namespace winrt::Windows::Foundation;
@@ -94,6 +95,23 @@ int32_t inspectable_get_int(::IInspectable *value, int64_t *result)
         return 0;
     }
     return unbox_scalar<int64_t>(inspectable, result);
+}
+
+int32_t inspectable_get_color(::IInspectable *value, uint8_t *a, uint8_t *r, uint8_t *g, uint8_t *b)
+{
+    if (!value || !a || !r || !g || !b) return E_INVALIDARG_;
+    winrt::com_ptr<::IInspectable> ptr;
+    ptr.copy_from(value);
+    winrt::Windows::UI::Color color{};
+    int32_t const result = unbox_scalar<winrt::Windows::UI::Color>(ptr.as<winrt::Windows::Foundation::IInspectable>(), &color);
+    if (result >= 0)
+    {
+        *a = color.A;
+        *r = color.R;
+        *g = color.G;
+        *b = color.B;
+    }
+    return result;
 }
 
 int32_t vector_get_at(::IInspectable *vector, int32_t index, ::IInspectable **result)

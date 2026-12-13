@@ -10,6 +10,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rayman-zhao/swift-windowsfoundation", branch: "main"),
         .package(url: "https://github.com/rayman-zhao/swift-cwinrt", branch: "main"),
+        .package(url: "https://github.com/rayman-zhao/swift-uwp", branch: "main"),
         .package(url: "https://github.com/rayman-zhao/swift-winui", branch: "main"),
     ],
     targets: [
@@ -17,6 +18,7 @@ let package = Package(
             name: "CppWinRT",
             dependencies: [
                 .product(name: "WindowsFoundation", package: "swift-windowsfoundation"),
+                .product(name: "UWP", package: "swift-uwp"),
                 .product(name: "WinUI", package: "swift-winui"),
                 "CCppWinRT",
             ],

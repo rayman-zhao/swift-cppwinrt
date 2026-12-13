@@ -1,4 +1,5 @@
 import CCppWinRT
+import UWP
 import WinUI
 import WindowsFoundation
 
@@ -104,6 +105,13 @@ extension WindowsFoundation.IInspectable {
         var value: Int64 = 0
         guard inspectable_get_int(rawInspectable(self), &value) >= 0 else { return nil }
         return Int(value)
+    }
+
+    /// 装箱 Color 的值（如资源字典里的颜色资源），经 `unbox_value<Color>` 原生解箱；非 Color 装箱返回 nil。
+    public var boxedColor: UWP.Color? {
+        var a: UInt8 = 0, r: UInt8 = 0, g: UInt8 = 0, b: UInt8 = 0
+        guard inspectable_get_color(rawInspectable(self), &a, &r, &g, &b) >= 0 else { return nil }
+        return UWP.Color(a: a, r: r, g: g, b: b)
     }
 }
 

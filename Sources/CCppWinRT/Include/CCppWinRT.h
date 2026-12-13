@@ -34,6 +34,11 @@ int32_t inspectable_get_int32(IInspectable *value, int32_t *result);
 
 int32_t inspectable_get_int(IInspectable *value, int64_t *result);
 
+// 解箱 Color 元素（装箱颜色的运行时类是 IReference`1<Color>）。
+// 返回 HRESULT（>= 0 成功），成功时四个分量各自写到指针参数。
+
+int32_t inspectable_get_color(IInspectable *value, uint8_t *a, uint8_t *r, uint8_t *g, uint8_t *b);
+
 // 向量 index 处的元素，保留它在向量里的 COM 身份。返回 HRESULT（>= 0 成功），
 // 成功时 *result 归调用方所有（Release 释放）。
 
